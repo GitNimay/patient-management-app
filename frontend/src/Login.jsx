@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { login, saveToken } from './api.js';
 
-// The login screen. It asks for a username and password,
-// and tells App when the login worked.
 export default function Login({ onLogin }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -13,7 +11,6 @@ export default function Login({ onLogin }) {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    // The browser could check this for us, but we want our own messages.
     const foundErrors = {};
     if (username.trim() === '') foundErrors.username = 'Username is required';
     if (password === '') foundErrors.password = 'Password is required';
@@ -28,7 +25,6 @@ export default function Login({ onLogin }) {
       saveToken(token);
       onLogin();
     } catch (error) {
-      // For a wrong password the server says "Wrong username or password".
       setLoginError(error.message);
     } finally {
       setIsLoggingIn(false);
@@ -41,7 +37,6 @@ export default function Login({ onLogin }) {
         <h1 className="login-title">Ward Register</h1>
         <p className="login-subtitle">Admin sign in</p>
 
-        {/* A real form, so the Enter key submits it. */}
         <form className="login-form" onSubmit={handleSubmit} noValidate>
           <div className="form-field">
             <label className="field-label" htmlFor="login-username">
@@ -92,7 +87,11 @@ export default function Login({ onLogin }) {
             </p>
           )}
 
-          <button type="submit" className="button button-primary login-submit" disabled={isLoggingIn}>
+          <button
+            type="submit"
+            className="button button-primary login-submit"
+            disabled={isLoggingIn}
+          >
             {isLoggingIn ? 'Logging in…' : 'Log in'}
           </button>
         </form>

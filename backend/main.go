@@ -10,7 +10,6 @@ import (
 	"time"
 )
 
-// Error messages from SPEC.md. The frontend shows these as they are.
 const (
 	msgValidation = "Please fix the highlighted fields"
 	msgBadJSON    = "Request body must be valid JSON"
@@ -18,22 +17,15 @@ const (
 	msgServer     = "Something went wrong, please try again"
 )
 
-// The CORS origin, set once in main.
 var allowedOrigin = "*"
 
-// India Standard Time: UTC+5:30, no daylight saving.
 var ist = time.FixedZone("IST", 5*3600+1800)
 
-// The columns every query returns. admission_date is renamed so a row maps
-// straight onto the Patient JSON keys.
 const patientColumns = "id, name, age, gender, ward, department, doctor, admission_date AS admissionDate, status"
 
-// loadConfig reads every setting. getenv is os.Getenv when running locally
-// (server.go) and cloudflare.Getenv when running on Cloudflare Workers (worker.go).
 func loadConfig(getenv func(string) string) error {
 	allowedOrigin = valueOr(getenv("ALLOWED_ORIGIN"), "*")
 
-	// The admin login from SPEC.md: one account, password only in env.
 	adminUsername = valueOr(getenv("ADMIN_USERNAME"), "admin")
 	adminPassword = getenv("ADMIN_PASSWORD")
 	if adminPassword == "" {
@@ -49,8 +41,6 @@ func valueOr(value, fallback string) string {
 	return fallback
 }
 
-// createTable makes the app work on a fresh database. The CHECK constraints are a
-// second safety net behind Validate, in case a row is ever written by hand.
 func createTable(ctx context.Context) error {
 	_, err := d1Query(ctx, `
 		CREATE TABLE IF NOT EXISTS patients (
@@ -72,8 +62,6 @@ func newMux() *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", handleHealth)
 	mux.HandleFunc("POST /api/login", handleLogin)
-	// Every patients route is behind the admin login, so a caller without a
-	// valid token gets 401 before any of these handlers run.
 	mux.HandleFunc("GET /api/patients", requireAdmin(handleListPatients))
 	mux.HandleFunc("POST /api/patients", requireAdmin(handleCreatePatient))
 	mux.HandleFunc("PUT /api/patients/{id}", requireAdmin(handleUpdatePatient))
@@ -82,7 +70,6 @@ func newMux() *http.ServeMux {
 	return mux
 }
 
-// corsMiddleware lets the React app (on another port) call this API.
 func corsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", allowedOrigin)
@@ -108,7 +95,6 @@ func writeError(w http.ResponseWriter, status int, message string) {
 	writeJSON(w, status, map[string]string{"error": message})
 }
 
-// writeFieldErrors is the 400 shape the frontend uses to mark each input.
 func writeFieldErrors(w http.ResponseWriter, fields map[string]string) {
 	writeJSON(w, http.StatusBadRequest, map[string]any{
 		"error":  msgValidation,
@@ -116,7 +102,6 @@ func writeFieldErrors(w http.ResponseWriter, fields map[string]string) {
 	})
 }
 
-// writeServerError hides the real error from the user but keeps it in the server log.
 func writeServerError(w http.ResponseWriter, where string, err error) {
 	log.Println(where+":", err)
 	writeError(w, http.StatusInternalServerError, msgServer)
@@ -127,8 +112,6 @@ func handleHealth(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleListPatients(w http.ResponseWriter, r *http.Request) {
-	// An empty filter turns its condition off, e.g. (?2 = '' OR ward = ?2).
-	// SQLite's LIKE ignores case, so "rav" finds "Ravi".
 	q := r.URL.Query()
 	patients, err := d1Query(r.Context(), `
 		SELECT `+patientColumns+`
@@ -145,7 +128,7 @@ func handleListPatients(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if patients == nil {
-		patients = []Patient{} // send [] rather than null when there are no rows
+		patients = []Patient{}
 	}
 	writeJSON(w, http.StatusOK, patients)
 }
@@ -207,7 +190,6 @@ func handleDeletePatient(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// RETURNING id tells us whether a row was actually deleted.
 	rows, err := d1Query(r.Context(), `DELETE FROM patients WHERE id = ?1 RETURNING id`, id)
 	if err != nil {
 		writeServerError(w, "deleting patient", err)
@@ -220,7 +202,6 @@ func handleDeletePatient(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// writeOnePatient answers an UPDATE ... RETURNING: no row back means the id did not exist.
 func writeOnePatient(w http.ResponseWriter, rows []Patient, err error, where string) {
 	if err != nil {
 		writeServerError(w, where, err)
@@ -233,8 +214,6 @@ func writeOnePatient(w http.ResponseWriter, rows []Patient, err error, where str
 	writeJSON(w, http.StatusOK, rows[0])
 }
 
-// decodeAndValidate reads the request body and checks it. It writes the 400 response
-// itself, so the handler can simply return when ok is false.
 func decodeAndValidate(w http.ResponseWriter, r *http.Request) (*Patient, bool) {
 	var p Patient
 	if err := json.NewDecoder(r.Body).Decode(&p); err != nil {
@@ -249,7 +228,6 @@ func decodeAndValidate(w http.ResponseWriter, r *http.Request) (*Patient, bool) 
 	return &p, true
 }
 
-// pathID reads {id} from the URL, e.g. /api/patients/12.
 func pathID(w http.ResponseWriter, r *http.Request) (int, bool) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil || id < 1 {

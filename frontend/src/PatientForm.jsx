@@ -9,8 +9,9 @@ import {
   STATUSES,
 } from './validate.js';
 import { createPatient, updatePatient } from './api.js';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 
-// The form works with strings, because that is what <input> gives us.
 function emptyForm() {
   return {
     name: '',
@@ -65,7 +66,6 @@ export default function PatientForm({ patient, onClose, onSaved }) {
   const isEditing = Boolean(patient);
   const maxDate = todayISO();
 
-  // Open the native dialog once, as soon as this component is on the page.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) dialog.showModal();
@@ -76,7 +76,6 @@ export default function PatientForm({ patient, onClose, onSaved }) {
 
     setForm((previous) => ({ ...previous, [name]: value }));
 
-    // Forget the error for a field as soon as the user starts fixing it.
     setErrors((previous) => {
       if (!previous[name]) return previous;
       const next = { ...previous };
@@ -113,7 +112,6 @@ export default function PatientForm({ patient, onClose, onSaved }) {
       }
       onSaved();
     } catch (error) {
-      // The backend sends the same field names and messages we do.
       setErrors(error.fields || {});
       setSaveError(error.message);
     } finally {
@@ -134,160 +132,170 @@ export default function PatientForm({ patient, onClose, onSaved }) {
       }}
     >
       <form onSubmit={handleSubmit} noValidate>
-        <div className="dialog-header">
-          <h2 className="dialog-title" id="patient-form-title">
-            {isEditing ? 'Edit patient' : 'Add patient'}
-          </h2>
-        </div>
+        <div className="dialog-card">
+          <div className="dialog-header">
+            <h2 className="dialog-title" id="patient-form-title">
+              {isEditing ? 'Edit patient' : 'Add patient'}
+            </h2>
+            <button
+              type="button"
+              className="icon-button"
+              onClick={onClose}
+              disabled={isSaving}
+              aria-label="Close"
+            >
+              <FontAwesomeIcon icon={faXmark} />
+            </button>
+          </div>
 
-        <div className="dialog-body">
-          {saveError && !hasFieldErrors && (
-            <p className="field-error form-error" role="alert">
-              {saveError}
-            </p>
-          )}
+          <div className="dialog-body">
+            {saveError && !hasFieldErrors && (
+              <p className="field-error form-error" role="alert">
+                {saveError}
+              </p>
+            )}
 
-          <div className="form-grid">
-            <Field label="Name" htmlFor="patient-name" error={errors.name} wide>
-              <input
-                id="patient-name"
-                name="name"
-                type="text"
-                className="input"
-                value={form.name}
-                onChange={handleChange}
-                aria-invalid={Boolean(errors.name)}
-                aria-describedby={errors.name ? 'patient-name-error' : undefined}
-                autoFocus
-              />
-            </Field>
-
-            <Field label="Age" htmlFor="patient-age" error={errors.age}>
-              <input
-                id="patient-age"
-                name="age"
-                type="number"
-                min="0"
-                max="120"
-                step="1"
-                className="input numeric"
-                value={form.age}
-                onChange={handleChange}
-                aria-invalid={Boolean(errors.age)}
-                aria-describedby={errors.age ? 'patient-age-error' : undefined}
-              />
-            </Field>
-
-            <Field label="Gender" htmlFor="patient-gender" error={errors.gender}>
-              <select
-                id="patient-gender"
-                name="gender"
-                className="select"
-                value={form.gender}
-                onChange={handleChange}
-                aria-invalid={Boolean(errors.gender)}
-                aria-describedby={errors.gender ? 'patient-gender-error' : undefined}
-              >
-                <option value="">Select</option>
-                {GENDERS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
-            <Field label="Ward" htmlFor="patient-ward" error={errors.ward}>
-              <select
-                id="patient-ward"
-                name="ward"
-                className="select"
-                value={form.ward}
-                onChange={handleChange}
-                aria-invalid={Boolean(errors.ward)}
-                aria-describedby={errors.ward ? 'patient-ward-error' : undefined}
-              >
-                <option value="">Select</option>
-                {WARDS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
-            <Field label="Department" htmlFor="patient-department" error={errors.department}>
-              <select
-                id="patient-department"
-                name="department"
-                className="select"
-                value={form.department}
-                onChange={handleChange}
-                aria-invalid={Boolean(errors.department)}
-                aria-describedby={errors.department ? 'patient-department-error' : undefined}
-              >
-                <option value="">Select</option>
-                {DEPARTMENTS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
-            <Field label="Doctor" htmlFor="patient-doctor" error={errors.doctor}>
-              <select
-                id="patient-doctor"
-                name="doctor"
-                className="select"
-                value={form.doctor}
-                onChange={handleChange}
-                aria-invalid={Boolean(errors.doctor)}
-                aria-describedby={errors.doctor ? 'patient-doctor-error' : undefined}
-              >
-                <option value="">Select</option>
-                {DOCTORS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
-            <Field label="Admission date" htmlFor="patient-date" error={errors.admissionDate}>
-              <input
-                id="patient-date"
-                name="admissionDate"
-                type="date"
-                className="input numeric"
-                value={form.admissionDate}
-                onChange={handleChange}
-                max={maxDate}
-                aria-invalid={Boolean(errors.admissionDate)}
-                aria-describedby={errors.admissionDate ? 'patient-date-error' : undefined}
-              />
-            </Field>
-
-            {/* New patients always arrive as Admitted, so the status is only editable. */}
-            {isEditing && (
-              <Field label="Status" htmlFor="patient-status" error={errors.status}>
-                <select
-                  id="patient-status"
-                  name="status"
-                  className="select"
-                  value={form.status}
+            <div className="form-grid">
+              <Field label="Name" htmlFor="patient-name" error={errors.name} wide>
+                <input
+                  id="patient-name"
+                  name="name"
+                  type="text"
+                  className="input"
+                  value={form.name}
                   onChange={handleChange}
-                  aria-invalid={Boolean(errors.status)}
-                  aria-describedby={errors.status ? 'patient-status-error' : undefined}
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? 'patient-name-error' : undefined}
+                  autoFocus
+                />
+              </Field>
+
+              <Field label="Age" htmlFor="patient-age" error={errors.age}>
+                <input
+                  id="patient-age"
+                  name="age"
+                  type="number"
+                  min="0"
+                  max="120"
+                  step="1"
+                  className="input numeric"
+                  value={form.age}
+                  onChange={handleChange}
+                  aria-invalid={Boolean(errors.age)}
+                  aria-describedby={errors.age ? 'patient-age-error' : undefined}
+                />
+              </Field>
+
+              <Field label="Gender" htmlFor="patient-gender" error={errors.gender}>
+                <select
+                  id="patient-gender"
+                  name="gender"
+                  className="select"
+                  value={form.gender}
+                  onChange={handleChange}
+                  aria-invalid={Boolean(errors.gender)}
+                  aria-describedby={errors.gender ? 'patient-gender-error' : undefined}
                 >
-                  {STATUSES.map((option) => (
+                  <option value="">Select</option>
+                  {GENDERS.map((option) => (
                     <option key={option} value={option}>
                       {option}
                     </option>
                   ))}
                 </select>
               </Field>
-            )}
+
+              <Field label="Ward" htmlFor="patient-ward" error={errors.ward}>
+                <select
+                  id="patient-ward"
+                  name="ward"
+                  className="select"
+                  value={form.ward}
+                  onChange={handleChange}
+                  aria-invalid={Boolean(errors.ward)}
+                  aria-describedby={errors.ward ? 'patient-ward-error' : undefined}
+                >
+                  <option value="">Select</option>
+                  {WARDS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              <Field label="Department" htmlFor="patient-department" error={errors.department}>
+                <select
+                  id="patient-department"
+                  name="department"
+                  className="select"
+                  value={form.department}
+                  onChange={handleChange}
+                  aria-invalid={Boolean(errors.department)}
+                  aria-describedby={errors.department ? 'patient-department-error' : undefined}
+                >
+                  <option value="">Select</option>
+                  {DEPARTMENTS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              <Field label="Doctor" htmlFor="patient-doctor" error={errors.doctor}>
+                <select
+                  id="patient-doctor"
+                  name="doctor"
+                  className="select"
+                  value={form.doctor}
+                  onChange={handleChange}
+                  aria-invalid={Boolean(errors.doctor)}
+                  aria-describedby={errors.doctor ? 'patient-doctor-error' : undefined}
+                >
+                  <option value="">Select</option>
+                  {DOCTORS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              <Field label="Admission date" htmlFor="patient-date" error={errors.admissionDate}>
+                <input
+                  id="patient-date"
+                  name="admissionDate"
+                  type="date"
+                  className="input numeric"
+                  value={form.admissionDate}
+                  onChange={handleChange}
+                  max={maxDate}
+                  aria-invalid={Boolean(errors.admissionDate)}
+                  aria-describedby={errors.admissionDate ? 'patient-date-error' : undefined}
+                />
+              </Field>
+
+              {isEditing && (
+                <Field label="Status" htmlFor="patient-status" error={errors.status}>
+                  <select
+                    id="patient-status"
+                    name="status"
+                    className="select"
+                    value={form.status}
+                    onChange={handleChange}
+                    aria-invalid={Boolean(errors.status)}
+                    aria-describedby={errors.status ? 'patient-status-error' : undefined}
+                  >
+                    {STATUSES.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
+            </div>
           </div>
         </div>
 

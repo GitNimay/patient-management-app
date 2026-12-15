@@ -6,7 +6,6 @@ import (
 	"time"
 )
 
-// Option lists from SPEC.md. The frontend uses the same lists in its dropdowns.
 var (
 	Genders     = []string{"Male", "Female", "Other"}
 	Wards       = []string{"General Ward", "ICU", "Maternity Ward", "Pediatric Ward", "Surgical Ward"}
@@ -15,26 +14,20 @@ var (
 	Statuses    = []string{"Admitted", "Discharged"}
 )
 
-// A name is letters, separated by single spaces: "Rahul Kumar" is fine, "Rahul  Kumar" is not.
 var namePattern = regexp.MustCompile(`^\p{L}+( \p{L}+)*$`)
 
-// Patient is one row of the patients table, using the JSON keys from SPEC.md.
 type Patient struct {
 	ID            int    `json:"id"`
 	Name          string `json:"name"`
-	Age           *int   `json:"age"` // pointer so a missing age arrives as nil and we can say "Age is required"
+	Age           *int   `json:"age"`
 	Gender        string `json:"gender"`
 	Ward          string `json:"ward"`
 	Department    string `json:"department"`
 	Doctor        string `json:"doctor"`
-	AdmissionDate string `json:"admissionDate"` // always YYYY-MM-DD
+	AdmissionDate string `json:"admissionDate"`
 	Status        string `json:"status"`
 }
 
-// Validate checks a patient and returns one message per bad field, keyed by JSON field name.
-// It returns nil when the patient is valid. It also cleans up the patient:
-// name is trimmed and an empty status becomes "Admitted".
-// today is passed in so tests can pretend what day it is.
 func (p *Patient) Validate(today time.Time) map[string]string {
 	fields := map[string]string{}
 
@@ -93,7 +86,6 @@ func (p *Patient) Validate(today time.Time) map[string]string {
 	return fields
 }
 
-// todayDate drops the time part of today so it can be compared with a parsed date.
 func todayDate(today time.Time) time.Time {
 	return time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, time.UTC)
 }

@@ -3,7 +3,6 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Login from './Login.jsx';
 
-// A fake Response with only the properties api.js reads.
 function jsonResponse(body, status = 200) {
   return {
     ok: status >= 200 && status < 300,

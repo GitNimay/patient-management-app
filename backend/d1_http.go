@@ -12,16 +12,12 @@ import (
 	"time"
 )
 
-// The database is Cloudflare D1 (hosted SQLite). When the API runs as a normal Go
-// server (locally, in tests) it reaches D1 over Cloudflare's HTTP API with a token.
-// On Cloudflare Workers, d1_binding.go is used instead. Both values are set by configureD1.
 var (
-	d1URL      string // https://api.cloudflare.com/client/v4/accounts/{account}/d1/database/{db}/query
-	d1APIToken string // Cloudflare API token with D1 Edit permission (never committed)
+	d1URL      string
+	d1APIToken string
 	httpClient = &http.Client{Timeout: 15 * time.Second}
 )
 
-// configureD1 reads the D1 settings (see .env.example).
 func configureD1(getenv func(string) string) error {
 	account, database := getenv("D1_ACCOUNT_ID"), getenv("D1_DATABASE_ID")
 	d1APIToken = getenv("D1_API_TOKEN")
@@ -32,12 +28,9 @@ func configureD1(getenv func(string) string) error {
 	return nil
 }
 
-// d1Query runs one SQL statement and returns the rows as patients.
-// Values go in params and are matched to ?1, ?2... in the SQL, so user input is
-// never pasted into the SQL text (no SQL injection).
 func d1Query(ctx context.Context, sql string, params ...any) ([]Patient, error) {
 	if params == nil {
-		params = []any{} // D1 wants [] rather than null
+		params = []any{}
 	}
 	payload, err := json.Marshal(map[string]any{"sql": sql, "params": params})
 	if err != nil {
@@ -57,7 +50,6 @@ func d1Query(ctx context.Context, sql string, params ...any) ([]Patient, error) 
 	}
 	defer res.Body.Close()
 
-	// Shape of D1's answer: {"success":true,"errors":[],"result":[{"results":[ ...rows ]}]}
 	var body struct {
 		Success bool `json:"success"`
 		Errors  []struct {

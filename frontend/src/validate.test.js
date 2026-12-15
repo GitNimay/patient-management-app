@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { validatePatient, todayISO } from './validate.js';
 
-// A form that passes every rule. Each test changes only the field it cares about.
 function validForm(overrides = {}) {
   return {
     name: 'Ravi Kumar',
@@ -16,7 +15,6 @@ function validForm(overrides = {}) {
   };
 }
 
-// Tomorrow in the browser's local date, written as YYYY-MM-DD.
 function tomorrowISO() {
   const date = new Date();
   date.setDate(date.getDate() + 1);
@@ -91,7 +89,9 @@ describe('validatePatient', () => {
       expect(validatePatient(validForm({ department: 'Dentistry' })).department).toBe(
         'Select a valid department',
       );
-      expect(validatePatient(validForm({ doctor: 'Dr. Who' })).doctor).toBe('Select a valid doctor');
+      expect(validatePatient(validForm({ doctor: 'Dr. Who' })).doctor).toBe(
+        'Select a valid doctor',
+      );
     });
   });
 
@@ -112,8 +112,12 @@ describe('validatePatient', () => {
     });
 
     it('accepts today and past dates', () => {
-      expect(validatePatient(validForm({ admissionDate: todayISO() })).admissionDate).toBeUndefined();
-      expect(validatePatient(validForm({ admissionDate: '2020-01-01' })).admissionDate).toBeUndefined();
+      expect(
+        validatePatient(validForm({ admissionDate: todayISO() })).admissionDate,
+      ).toBeUndefined();
+      expect(
+        validatePatient(validForm({ admissionDate: '2020-01-01' })).admissionDate,
+      ).toBeUndefined();
     });
 
     it('rejects tomorrow', () => {

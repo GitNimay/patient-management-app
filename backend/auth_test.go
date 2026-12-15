@@ -6,8 +6,6 @@ import (
 	"time"
 )
 
-// Tokens are made and checked with the password TestMain sets: "test-password".
-
 func TestValidTokenRoundTrip(t *testing.T) {
 	now := time.Now()
 	token := makeToken(now.Add(time.Hour))
@@ -19,7 +17,7 @@ func TestValidTokenRoundTrip(t *testing.T) {
 
 func TestExpiredTokenRejected(t *testing.T) {
 	now := time.Now()
-	token := makeToken(now.Add(-time.Minute)) // expired a minute ago
+	token := makeToken(now.Add(-time.Minute))
 
 	if validToken(token, now) {
 		t.Errorf("validToken(%q) = true for an expired token, want false", token)
@@ -30,8 +28,6 @@ func TestTamperedTokenRejected(t *testing.T) {
 	now := time.Now()
 	token := makeToken(now.Add(time.Hour))
 
-	// Change the last character of the signature, so the expiry still parses
-	// but the HMAC no longer matches.
 	last := token[len(token)-1]
 	swapped := byte('a')
 	if last == 'a' {

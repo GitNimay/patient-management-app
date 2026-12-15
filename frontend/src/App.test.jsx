@@ -28,7 +28,6 @@ const patients = [
   },
 ];
 
-// A fake Response with only the properties api.js reads.
 function jsonResponse(body, status = 200) {
   return {
     ok: status >= 200 && status < 300,
@@ -40,7 +39,6 @@ function jsonResponse(body, status = 200) {
 let fetchMock;
 
 beforeEach(() => {
-  // The app only shows the patient list when a token is stored.
   localStorage.setItem('token', 'test-token');
 
   fetchMock = vi.fn((url, options = {}) => {
@@ -60,7 +58,6 @@ afterEach(() => {
   delete global.fetch;
 });
 
-// Every call the app made with this HTTP method.
 function callsWithMethod(method) {
   return fetchMock.mock.calls.filter(([, options]) => options && options.method === method);
 }
@@ -70,13 +67,11 @@ function lastUrl() {
   return calls[calls.length - 1][0];
 }
 
-// Opens the "Add patient" dialog and returns it.
 async function openAddForm(user) {
   await user.click(screen.getByRole('button', { name: 'Add patient' }));
   return screen.getByRole('dialog');
 }
 
-// Fills the form with values that pass the browser validation.
 async function fillForm(user, dialog) {
   await user.type(within(dialog).getByLabelText('Name'), 'Ravi Kumar');
   await user.type(within(dialog).getByLabelText('Age'), '45');
@@ -94,7 +89,6 @@ describe('App', () => {
     expect(screen.getAllByText('Meera Nair')).not.toHaveLength(0);
     expect(screen.getByText('2 patients')).toBeInTheDocument();
     expect(lastUrl()).toContain('/api/patients');
-    // The stored token is sent on every patients call.
     expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer test-token');
   });
 

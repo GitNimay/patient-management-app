@@ -7,7 +7,6 @@ import (
 	"time"
 )
 
-// A fixed "today" so the date rules are the same on any day the tests run.
 var testToday = time.Date(2026, 12, 15, 10, 0, 0, 0, time.UTC)
 
 func validPatient() Patient {
@@ -33,7 +32,7 @@ func TestValidate(t *testing.T) {
 	tests := []struct {
 		name    string
 		patient Patient
-		want    map[string]string // nil means the patient should be valid
+		want    map[string]string
 	}{
 		{
 			name:    "valid patient",

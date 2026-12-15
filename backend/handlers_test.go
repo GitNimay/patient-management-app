@@ -14,26 +14,21 @@ import (
 	"time"
 )
 
-// TestMain sets the admin password the tests log in with. main() reads it from
-// env, but tests call the handlers directly, so they set the package var instead.
 func TestMain(m *testing.M) {
-	loadDotEnv() // a local .env turns on the D1 integration test
+	loadDotEnv()
 	adminUsername = "admin"
 	adminPassword = "test-password"
 	os.Exit(m.Run())
 }
 
-// serve runs one request through the real router, without starting a server.
 func serve(mux *http.ServeMux, method, path, body string) *httptest.ResponseRecorder {
 	return serveWithAuth(mux, method, path, body, "")
 }
 
-// serveAsAdmin is serve plus the Authorization header that patients routes now need.
 func serveAsAdmin(mux *http.ServeMux, method, path, body string) *httptest.ResponseRecorder {
 	return serveWithAuth(mux, method, path, body, "Bearer "+adminToken())
 }
 
-// adminToken is a token made with the test password, valid for an hour.
 func adminToken() string {
 	return makeToken(time.Now().Add(time.Hour))
 }
@@ -162,9 +157,6 @@ func TestNonNumericIDIsBadRequest(t *testing.T) {
 	}
 }
 
-// TestIntegrationCRUD talks to the real D1 database, so it only runs when the
-// developer sets D1_ACCOUNT_ID, D1_DATABASE_ID and D1_API_TOKEN. Otherwise it is
-// skipped and `go test ./...` stays fast. Its rows are named "Testpatient..." and removed at the end.
 func TestIntegrationCRUD(t *testing.T) {
 	if err := configureD1(os.Getenv); err != nil {
 		t.Skip("set D1_ACCOUNT_ID, D1_DATABASE_ID and D1_API_TOKEN to run the database integration test")
@@ -174,14 +166,12 @@ func TestIntegrationCRUD(t *testing.T) {
 		t.Fatalf("creating table: %v", err)
 	}
 
-	// Start clean in case an earlier run stopped halfway.
 	if _, err := d1Query(ctx, `DELETE FROM patients WHERE name LIKE 'Testpatient%'`); err != nil {
 		t.Fatalf("cleaning old test rows: %v", err)
 	}
 
 	mux := newMux()
 
-	// Create.
 	rec := serveAsAdmin(mux, http.MethodPost, "/api/patients", `{
 		"name": "Testpatient",
 		"age": 44,
@@ -207,7 +197,6 @@ func TestIntegrationCRUD(t *testing.T) {
 	}
 	t.Cleanup(func() { d1Query(ctx, `DELETE FROM patients WHERE id = ?1`, created.ID) })
 
-	// Create a second patient admitted later, to check the newest-first order.
 	rec = serveAsAdmin(mux, http.MethodPost, "/api/patients", `{
 		"name": "Testpatienttwo",
 		"age": 27,
@@ -224,7 +213,6 @@ func TestIntegrationCRUD(t *testing.T) {
 	decodeBody(t, rec, &newer)
 	t.Cleanup(func() { d1Query(ctx, `DELETE FROM patients WHERE id = ?1`, newer.ID) })
 
-	// List with every filter.
 	query := url.Values{
 		"search":     {"testpat"},
 		"ward":       {"ICU"},
@@ -241,7 +229,6 @@ func TestIntegrationCRUD(t *testing.T) {
 		t.Fatalf("list with filters: got %d patients, want 2", len(found))
 	}
 
-	// Without filters the newest admission comes first.
 	rec = serveAsAdmin(mux, http.MethodGet, "/api/patients", "")
 	var all []Patient
 	decodeBody(t, rec, &all)
@@ -261,7 +248,6 @@ func TestIntegrationCRUD(t *testing.T) {
 		t.Errorf("list all: newest admission should come first")
 	}
 
-	// Update.
 	rec = serveAsAdmin(mux, http.MethodPut, "/api/patients/"+idString(created.ID), `{
 		"name": "Testpatient renamed",
 		"age": 45,
@@ -284,7 +270,6 @@ func TestIntegrationCRUD(t *testing.T) {
 		t.Errorf("update: admissionDate = %q, want 2026-12-11", updated.AdmissionDate)
 	}
 
-	// Discharge.
 	rec = serveAsAdmin(mux, http.MethodPatch, "/api/patients/"+idString(created.ID)+"/discharge", "")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("discharge: status = %d, body = %s", rec.Code, rec.Body)
@@ -295,7 +280,6 @@ func TestIntegrationCRUD(t *testing.T) {
 		t.Errorf("discharge: status = %q, want Discharged", discharged.Status)
 	}
 
-	// Unknown ids answer 404.
 	missing := "/api/patients/2000000000"
 	for _, tc := range []struct{ method, path string }{
 		{http.MethodPut, missing},
@@ -321,7 +305,6 @@ func TestIntegrationCRUD(t *testing.T) {
 		}
 	}
 
-	// Delete, then delete again.
 	rec = serveAsAdmin(mux, http.MethodDelete, "/api/patients/"+idString(created.ID), "")
 	if rec.Code != http.StatusNoContent {
 		t.Fatalf("delete: status = %d, want 204", rec.Code)

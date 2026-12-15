@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Plus, Search, Pencil, LogOut, Trash2 } from 'lucide-react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus, faMagnifyingGlass, faPen, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { getToken, logout, listPatients, deletePatient, dischargePatient } from './api.js';
 import { WARDS, DEPARTMENTS, DOCTORS } from './validate.js';
 import Login from './Login.jsx';
@@ -8,28 +9,29 @@ import ConfirmDialog from './ConfirmDialog.jsx';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-// "2026-12-12" -> "12 Dec 2026".
-// We read the three parts ourselves so the date never shifts by a timezone.
 function formatDate(value) {
   if (!value) return '';
   const [year, month, day] = value.split('-').map(Number);
   return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
-function StatusPill({ status }) {
-  const admitted = status === 'Admitted';
-
-  return (
-    <span className={`status ${admitted ? 'status-admitted' : 'status-discharged'}`}>
-      <span className="status-dot" aria-hidden="true" />
-      {status}
-    </span>
-  );
+function StatusBadge({ status }) {
+  return <span className={status === 'Admitted' ? 'badge' : 'badge badge-outline'}>{status}</span>;
 }
 
 function RowActions({ patient, onEdit, onDischarge, onDelete }) {
   return (
     <div className="actions">
+      {patient.status === 'Admitted' && (
+        <button
+          type="button"
+          className="button button-ghost button-xs"
+          onClick={() => onDischarge(patient)}
+          aria-label={`Mark ${patient.name} discharged`}
+        >
+          Discharge
+        </button>
+      )}
       <button
         type="button"
         className="icon-button"
@@ -37,29 +39,16 @@ function RowActions({ patient, onEdit, onDischarge, onDelete }) {
         aria-label={`Edit ${patient.name}`}
         title="Edit"
       >
-        <Pencil size={16} aria-hidden="true" />
+        <FontAwesomeIcon icon={faPen} />
       </button>
-
-      {patient.status === 'Admitted' && (
-        <button
-          type="button"
-          className="icon-button"
-          onClick={() => onDischarge(patient)}
-          aria-label={`Mark ${patient.name} discharged`}
-          title="Mark discharged"
-        >
-          <LogOut size={16} aria-hidden="true" />
-        </button>
-      )}
-
       <button
         type="button"
-        className="icon-button icon-button-danger"
+        className="icon-button icon-button-destructive"
         onClick={() => onDelete(patient)}
         aria-label={`Delete ${patient.name}`}
         title="Delete"
       >
-        <Trash2 size={16} aria-hidden="true" />
+        <FontAwesomeIcon icon={faTrash} />
       </button>
     </div>
   );
@@ -96,7 +85,7 @@ function PatientTable({ patients, onEdit, onDischarge, onDelete }) {
               <td>{patient.doctor}</td>
               <td className="numeric">{formatDate(patient.admissionDate)}</td>
               <td>
-                <StatusPill status={patient.status} />
+                <StatusBadge status={patient.status} />
               </td>
               <td className="actions-cell">
                 <RowActions
@@ -125,7 +114,7 @@ function PatientList({ patients, onEdit, onDischarge, onDelete }) {
               <span className="patient-meta">
                 {patient.gender}, <span className="numeric">{patient.age}</span>
               </span>
-              <StatusPill status={patient.status} />
+              <StatusBadge status={patient.status} />
             </div>
             <p className="patient-row-line">
               {patient.ward} &middot; {patient.department}
@@ -149,7 +138,6 @@ function PatientList({ patients, onEdit, onDischarge, onDelete }) {
   );
 }
 
-// App only decides which screen to show: the login screen or the patient list.
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(Boolean(getToken()));
 
@@ -162,7 +150,7 @@ export default function App() {
 
 function PatientsPage() {
   const [patients, setPatients] = useState([]);
-  const [loadState, setLoadState] = useState('loading'); // loading | ready | error
+  const [loadState, setLoadState] = useState('loading');
   const [loadError, setLoadError] = useState('');
   const [actionError, setActionError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
@@ -178,13 +166,11 @@ function PatientsPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Wait until typing pauses, so we do not fetch on every keystroke.
   useEffect(() => {
     const timer = setTimeout(() => setSearchTerm(search.trim()), 250);
     return () => clearTimeout(timer);
   }, [search]);
 
-  // Load the list again whenever the search, a filter or the reload key changes.
   useEffect(() => {
     let cancelled = false;
 
@@ -287,11 +273,11 @@ function PatientsPage() {
             </p>
           )}
         </div>
-        <button type="button" className="button button-quiet" onClick={logout}>
+        <button type="button" className="button button-ghost" onClick={logout}>
           Log out
         </button>
         <button type="button" className="button button-primary" onClick={openAddForm}>
-          <Plus size={16} aria-hidden="true" />
+          <FontAwesomeIcon icon={faPlus} />
           Add patient
         </button>
       </header>
@@ -301,7 +287,7 @@ function PatientsPage() {
           Search patients
         </label>
         <div className="search-field">
-          <Search size={16} className="search-icon" aria-hidden="true" />
+          <FontAwesomeIcon icon={faMagnifyingGlass} className="search-icon" />
           <input
             id="search"
             type="search"
@@ -364,7 +350,7 @@ function PatientsPage() {
         </select>
 
         {hasFilters && (
-          <button type="button" className="button button-quiet" onClick={clearFilters}>
+          <button type="button" className="button button-ghost" onClick={clearFilters}>
             Clear
           </button>
         )}
@@ -373,13 +359,12 @@ function PatientsPage() {
       {errorMessage && (
         <div className="banner" role="alert">
           <p>{errorMessage}</p>
-          <button type="button" className="button button-quiet" onClick={handleErrorButton}>
+          <button type="button" className="button button-ghost" onClick={handleErrorButton}>
             {loadState === 'error' ? 'Retry' : 'Dismiss'}
           </button>
         </div>
       )}
 
-      {/* "Loading…" only on the first load; later reloads keep the old list on screen. */}
       {loadState === 'loading' && patients.length === 0 && <p className="status-line">Loading…</p>}
 
       {loadState === 'ready' && patients.length === 0 && (
@@ -391,15 +376,13 @@ function PatientsPage() {
             </button>
           ) : (
             <button type="button" className="button button-primary" onClick={openAddForm}>
-              <Plus size={16} aria-hidden="true" />
+              <FontAwesomeIcon icon={faPlus} />
               Add patient
             </button>
           )}
         </div>
       )}
 
-      {/* Both views are on the page; the CSS shows the table on wide screens
-          and the stacked list on phones. */}
       {loadState !== 'error' && patients.length > 0 && (
         <>
           <PatientTable

@@ -12,7 +12,7 @@ The app is behind one admin login. The username and password are shared with the
 
 | Part      | Technology |
 |-----------|------------|
-| Frontend  | React 19 (Vite), plain CSS, `lucide-react` icons. Hosted on Cloudflare Pages |
+| Frontend  | React 19 (Vite), plain CSS following the [Quartz design system](https://design.how/systems/quartz), Font Awesome solid icons. Hosted on Cloudflare Pages |
 | Backend   | Go, standard library `net/http` (no web framework). Compiled to WebAssembly and hosted on Cloudflare Workers with [`workers-go`](https://github.com/syumai/workers-go) |
 | Database  | Cloudflare D1 (SQLite in the cloud). Data stays saved across restarts and deploys |
 | Tests     | Go `testing` package, Vitest + Testing Library |
