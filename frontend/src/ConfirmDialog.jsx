@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
+import SpinLoader from './SpinLoader.jsx';
 
 export default function ConfirmDialog({ name, isDeleting, onCancel, onConfirm }) {
   const dialogRef = useRef(null);
@@ -51,11 +52,13 @@ export default function ConfirmDialog({ name, isDeleting, onCancel, onConfirm })
         </button>
         <button
           type="button"
-          className="button button-destructive"
+          className="button button-danger"
           onClick={onConfirm}
           disabled={isDeleting}
+          aria-busy={isDeleting}
         >
-          {isDeleting ? 'Deleting…' : 'Delete'}
+          {isDeleting && <SpinLoader size="xs" label="" />}
+          Delete
         </button>
       </div>
     </dialog>

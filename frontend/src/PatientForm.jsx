@@ -11,6 +11,7 @@ import {
 import { createPatient, updatePatient } from './api.js';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
+import SpinLoader from './SpinLoader.jsx';
 
 function emptyForm() {
   return {
@@ -308,8 +309,14 @@ export default function PatientForm({ patient, onClose, onSaved }) {
           >
             Cancel
           </button>
-          <button type="submit" className="button button-primary" disabled={isSaving}>
-            {isSaving ? 'Saving…' : isEditing ? 'Save' : 'Add patient'}
+          <button
+            type="submit"
+            className="button button-primary"
+            disabled={isSaving}
+            aria-busy={isSaving}
+          >
+            {isSaving && <SpinLoader size="xs" label="" />}
+            {isEditing ? 'Save' : 'Add patient'}
           </button>
         </div>
       </form>

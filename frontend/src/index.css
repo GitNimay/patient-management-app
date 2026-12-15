@@ -29,6 +29,8 @@
   --fail-wash: oklch(94.5% 0.027 26);
   --fail-line: oklch(60% 0.236 26);
   --fail-text: oklch(51% 0.18 26);
+  --danger: oklch(55% 0.2 26);
+  --danger-hover: oklch(50% 0.2 26);
 
   --key-primary-body: linear-gradient(
     180deg,
@@ -135,7 +137,10 @@ button {
   column-gap: 12px;
 }
 
-.app-header .button-primary {
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-left: auto;
 }
 
@@ -307,21 +312,33 @@ button {
   color: var(--text-1);
 }
 
-.button-destructive {
-  background: var(--paper);
+.button-danger {
+  background: var(--danger);
   box-shadow:
-    inset 0 0 0 1px var(--fail-line),
+    inset 0 0 0 1px var(--danger-hover),
     var(--elev-control);
-  color: var(--fail-text);
+  color: var(--text-inverse);
 }
 
-.button-destructive:hover:not(:disabled) {
-  background: var(--fail-wash);
+.button-danger:hover:not(:disabled) {
+  background: var(--danger-hover);
+}
+
+.button-danger:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.button[aria-busy='true'] {
+  cursor: progress;
+}
+
+.button-secondary[aria-busy='true']:disabled {
+  color: var(--text-1);
 }
 
 .button-secondary:disabled,
-.button-ghost:disabled,
-.button-destructive:disabled {
+.button-ghost:disabled {
   color: var(--text-disabled);
   cursor: not-allowed;
 }
@@ -360,8 +377,13 @@ button {
   color: var(--text-1);
 }
 
+.icon-button-destructive {
+  color: var(--danger);
+}
+
 .icon-button-destructive:hover:not(:disabled) {
-  color: var(--fail-text);
+  background: var(--fail-wash);
+  color: var(--danger-hover);
 }
 
 .icon-button:disabled {
@@ -617,10 +639,32 @@ button {
   margin-bottom: 12px;
 }
 
-.status-line {
+.spin-loader {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+}
+
+.spin-loader svg {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-state {
+  display: flex;
+  justify-content: center;
   margin-top: 12px;
+  padding: 60px 16px;
+  border: 1px solid var(--line-frame);
+  border-radius: var(--radius-frame);
+  background: var(--paper);
   color: var(--text-3);
-  font-size: 13px;
 }
 
 .banner {
@@ -733,6 +777,10 @@ button {
     flex-basis: 100%;
   }
 
+  .hide-on-phone {
+    display: none;
+  }
+
   .toolbar .select {
     flex: 1 1 auto;
   }
@@ -768,5 +816,9 @@ button {
 
   .button:active:not(:disabled) {
     transform: none;
+  }
+
+  .spin-loader svg {
+    animation: none;
   }
 }

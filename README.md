@@ -150,3 +150,7 @@ cd frontend && npx vitest run    # validation rules, login screen and app behavi
 | ![Delete confirmation](screenshots/desktop-delete.png) | ![Tablet](screenshots/tablet-list.png) |
 
 <img src="screenshots/mobile-list.png" alt="Phone" width="320">
+
+## Credits
+
+The loading spinner is based on [SpinLoader](https://opensourceui.in/components/spin-loader) from opensourceui (MIT licence) and uses the Lucide `loader` icon (ISC licence).

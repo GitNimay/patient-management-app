@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faMagnifyingGlass, faPen, faTrash } from '@fortawesome/free-solid-svg-icons';
+import {
+  faPlus,
+  faMagnifyingGlass,
+  faPen,
+  faTrash,
+  faArrowRightFromBracket,
+} from '@fortawesome/free-solid-svg-icons';
+import SpinLoader from './SpinLoader.jsx';
 import { getToken, logout, listPatients, deletePatient, dischargePatient } from './api.js';
 import { WARDS, DEPARTMENTS, DOCTORS } from './validate.js';
 import Login from './Login.jsx';
@@ -19,16 +26,19 @@ function StatusBadge({ status }) {
   return <span className={status === 'Admitted' ? 'badge' : 'badge badge-outline'}>{status}</span>;
 }
 
-function RowActions({ patient, onEdit, onDischarge, onDelete }) {
+function RowActions({ patient, isDischarging, onEdit, onDischarge, onDelete }) {
   return (
     <div className="actions">
       {patient.status === 'Admitted' && (
         <button
           type="button"
-          className="button button-ghost button-xs"
+          className="button button-secondary button-xs"
           onClick={() => onDischarge(patient)}
+          disabled={isDischarging}
+          aria-busy={isDischarging}
           aria-label={`Mark ${patient.name} discharged`}
         >
+          {isDischarging && <SpinLoader size="xs" label="" />}
           Discharge
         </button>
       )}
@@ -54,7 +64,7 @@ function RowActions({ patient, onEdit, onDischarge, onDelete }) {
   );
 }
 
-function PatientTable({ patients, onEdit, onDischarge, onDelete }) {
+function PatientTable({ patients, dischargingId, onEdit, onDischarge, onDelete }) {
   return (
     <div className="table-card">
       <table className="patients-table">
@@ -90,6 +100,7 @@ function PatientTable({ patients, onEdit, onDischarge, onDelete }) {
               <td className="actions-cell">
                 <RowActions
                   patient={patient}
+                  isDischarging={dischargingId === patient.id}
                   onEdit={onEdit}
                   onDischarge={onDischarge}
                   onDelete={onDelete}
@@ -103,7 +114,7 @@ function PatientTable({ patients, onEdit, onDischarge, onDelete }) {
   );
 }
 
-function PatientList({ patients, onEdit, onDischarge, onDelete }) {
+function PatientList({ patients, dischargingId, onEdit, onDischarge, onDelete }) {
   return (
     <ul className="patients-list">
       {patients.map((patient) => (
@@ -127,6 +138,7 @@ function PatientList({ patients, onEdit, onDischarge, onDelete }) {
           <div className="patient-row-actions">
             <RowActions
               patient={patient}
+              isDischarging={dischargingId === patient.id}
               onEdit={onEdit}
               onDischarge={onDischarge}
               onDelete={onDelete}
@@ -165,6 +177,7 @@ function PatientsPage() {
   const [editingPatient, setEditingPatient] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [dischargingId, setDischargingId] = useState(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setSearchTerm(search.trim()), 250);
@@ -228,11 +241,16 @@ function PatientsPage() {
 
   async function handleDischarge(patient) {
     setActionError('');
+    setDischargingId(patient.id);
     try {
       await dischargePatient(patient.id);
-      reload();
+      setPatients((rows) =>
+        rows.map((row) => (row.id === patient.id ? { ...row, status: 'Discharged' } : row)),
+      );
     } catch (error) {
       setActionError(error.message);
+    } finally {
+      setDischargingId(null);
     }
   }
 
@@ -241,8 +259,8 @@ function PatientsPage() {
     setIsDeleting(true);
     try {
       await deletePatient(deleteTarget.id);
+      setPatients((rows) => rows.filter((row) => row.id !== deleteTarget.id));
       setDeleteTarget(null);
-      reload();
     } catch (error) {
       setActionError(error.message);
       setDeleteTarget(null);
@@ -272,14 +290,26 @@ function PatientsPage() {
               {patients.length} {patients.length === 1 ? 'patient' : 'patients'}
             </p>
           )}
+          {loadState === 'loading' && patients.length > 0 && (
+            <SpinLoader size="xs" label="Updating list" className="count" />
+          )}
         </div>
-        <button type="button" className="button button-ghost" onClick={logout}>
-          Log out
-        </button>
-        <button type="button" className="button button-primary" onClick={openAddForm}>
-          <FontAwesomeIcon icon={faPlus} />
-          Add patient
-        </button>
+        <div className="header-actions">
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={logout}
+            title="Log out"
+            aria-label="Log out"
+          >
+            <FontAwesomeIcon icon={faArrowRightFromBracket} />
+            <span className="hide-on-phone">Log out</span>
+          </button>
+          <button type="button" className="button button-primary" onClick={openAddForm}>
+            <FontAwesomeIcon icon={faPlus} />
+            Add patient
+          </button>
+        </div>
       </header>
 
       <div className="toolbar">
@@ -365,7 +395,11 @@ function PatientsPage() {
         </div>
       )}
 
-      {loadState === 'loading' && patients.length === 0 && <p className="status-line">Loading…</p>}
+      {loadState === 'loading' && patients.length === 0 && (
+        <div className="loading-state">
+          <SpinLoader size="md" label="Loading patients" />
+        </div>
+      )}
 
       {loadState === 'ready' && patients.length === 0 && (
         <div className="empty-state">
@@ -387,12 +421,14 @@ function PatientsPage() {
         <>
           <PatientTable
             patients={patients}
+            dischargingId={dischargingId}
             onEdit={openEditForm}
             onDischarge={handleDischarge}
             onDelete={setDeleteTarget}
           />
           <PatientList
             patients={patients}
+            dischargingId={dischargingId}
             onEdit={openEditForm}
             onDischarge={handleDischarge}
             onDelete={setDeleteTarget}

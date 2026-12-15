@@ -206,4 +206,52 @@ describe('App', () => {
     expect(nameInput).toHaveAttribute('aria-describedby', 'patient-name-error');
     expect(callsWithMethod('POST')).toHaveLength(1);
   });
+  it('shows a spinner on Discharge while waiting, then marks the row discharged without reloading', async () => {
+    let finishPatch;
+    fetchMock.mockImplementation((url, options = {}) => {
+      if (options.method === 'PATCH') {
+        return new Promise((resolve) => {
+          finishPatch = () => resolve(jsonResponse({ ...patients[0], status: 'Discharged' }));
+        });
+      }
+      return Promise.resolve(jsonResponse(patients));
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findAllByText('Ravi Kumar');
+    const listCalls = fetchMock.mock.calls.length;
+
+    await user.click(screen.getAllByLabelText('Mark Ravi Kumar discharged')[0]);
+    const button = screen.getAllByLabelText('Mark Ravi Kumar discharged')[0];
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button.querySelector('.spin-loader')).not.toBeNull();
+
+    finishPatch();
+    await waitFor(() => {
+      expect(screen.queryAllByLabelText('Mark Ravi Kumar discharged')).toHaveLength(0);
+    });
+    expect(screen.getAllByText('Discharged').length).toBeGreaterThan(2);
+    expect(fetchMock.mock.calls.length).toBe(listCalls + 1);
+  });
+
+  it('removes a deleted patient from the list without reloading', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findAllByText('Ravi Kumar');
+
+    await user.click(screen.getAllByLabelText('Delete Ravi Kumar')[0]);
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+
+    await waitFor(() => {
+      expect(screen.queryAllByText('Ravi Kumar')).toHaveLength(0);
+    });
+    expect(screen.getAllByText('Meera Nair').length).toBeGreaterThan(0);
+  });
+
+  it('shows the spin loader while the first list is loading', async () => {
+    fetchMock.mockImplementation(() => new Promise(() => {}));
+    render(<App />);
+    expect(screen.getByRole('status', { name: 'Loading patients' })).toBeInTheDocument();
+  });
 });

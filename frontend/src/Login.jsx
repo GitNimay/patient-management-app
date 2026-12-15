@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { login, saveToken } from './api.js';
+import SpinLoader from './SpinLoader.jsx';
 
 export default function Login({ onLogin }) {
   const [username, setUsername] = useState('');
@@ -91,8 +92,11 @@ export default function Login({ onLogin }) {
             type="submit"
             className="button button-primary login-submit"
             disabled={isLoggingIn}
+
+            aria-busy={isLoggingIn}
           >
-            {isLoggingIn ? 'Logging in…' : 'Log in'}
+            {isLoggingIn && <SpinLoader size="xs" label="" />}
+            Log in
           </button>
         </form>
       </div>
