@@ -149,6 +149,9 @@ button {
 }
 
 .app-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 20px;
   line-height: 24px;
   letter-spacing: -0.01em;
@@ -781,6 +784,18 @@ button {
   background: var(--paper);
   border: 1px solid var(--line-frame);
   border-radius: var(--radius-frame);
+}
+
+.brand-logo {
+  width: 22px;
+  height: 22px;
+}
+
+.login-logo {
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 16px;
 }
 
 .login-title {

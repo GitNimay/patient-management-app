@@ -1,4 +1,4 @@
-# Ward Register
+# <img src="frontend/public/logo.svg" alt="" width="28" height="28" /> Ward Register
 
 Patient admission management app for hospital staff.
 

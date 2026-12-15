@@ -35,6 +35,7 @@ export default function Login({ onLogin }) {
   return (
     <div className="login-page">
       <div className="login-panel">
+        <img src="/logo.svg" alt="" className="login-logo" />
         <h1 className="login-title">Ward Register</h1>
         <p className="login-subtitle">Admin sign in</p>
 

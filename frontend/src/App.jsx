@@ -286,7 +286,10 @@ function PatientsPage() {
     <div className="app">
       <header className="app-header">
         <div className="app-heading">
-          <h1 className="app-title">Ward Register</h1>
+          <h1 className="app-title">
+            <img src="/logo.svg" alt="" className="brand-logo" />
+            Ward Register
+          </h1>
           <p className="count">
             {patients.length > 0 || loadState === 'ready'
               ? `${patients.length} ${patients.length === 1 ? 'patient' : 'patients'}`
