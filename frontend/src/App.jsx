@@ -7,12 +7,12 @@ import {
   faTrash,
   faArrowRightFromBracket,
 } from '@fortawesome/free-solid-svg-icons';
-import SpinLoader from './SpinLoader.jsx';
-import { getToken, logout, listPatients, deletePatient, dischargePatient } from './api.js';
-import { WARDS, DEPARTMENTS, DOCTORS } from './validate.js';
-import Login from './Login.jsx';
-import PatientForm from './PatientForm.jsx';
-import ConfirmDialog from './ConfirmDialog.jsx';
+import SpinLoader from './components/SpinLoader.jsx';
+import { getToken, logout, listPatients, deletePatient, dischargePatient } from './lib/api.js';
+import { WARDS, DEPARTMENTS, DOCTORS } from './lib/validate.js';
+import Login from './components/Login.jsx';
+import PatientForm from './components/PatientForm.jsx';
+import ConfirmDialog from './components/ConfirmDialog.jsx';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

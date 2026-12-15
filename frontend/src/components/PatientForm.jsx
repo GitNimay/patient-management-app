@@ -7,8 +7,8 @@ import {
   DEPARTMENTS,
   DOCTORS,
   STATUSES,
-} from './validate.js';
-import { createPatient, updatePatient } from './api.js';
+} from '../lib/validate.js';
+import { createPatient, updatePatient } from '../lib/api.js';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import SpinLoader from './SpinLoader.jsx';

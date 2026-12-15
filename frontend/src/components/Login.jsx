@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { login, saveToken } from './api.js';
+import { login, saveToken } from '../lib/api.js';
 import SpinLoader from './SpinLoader.jsx';
 
 export default function Login({ onLogin }) {
