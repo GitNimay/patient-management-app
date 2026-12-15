@@ -77,8 +77,8 @@ function PatientTable({ patients, dischargingId, onEdit, onDischarge, onDelete }
             <th scope="col">Doctor</th>
             <th scope="col">Admitted</th>
             <th scope="col">Status</th>
-            <th scope="col">
-              <span className="visually-hidden">Actions</span>
+            <th scope="col" className="actions-cell">
+              Actions
             </th>
           </tr>
         </thead>

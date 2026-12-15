@@ -544,7 +544,8 @@ button {
   line-height: 16px;
 }
 
-.actions-cell {
+.actions-cell,
+.patients-table th.actions-cell {
   width: 200px;
   text-align: right;
   white-space: nowrap;
