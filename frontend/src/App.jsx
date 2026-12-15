@@ -6,6 +6,7 @@ import {
   faPen,
   faTrash,
   faArrowRightFromBracket,
+  faDoorOpen,
 } from '@fortawesome/free-solid-svg-icons';
 import SpinLoader from './components/SpinLoader.jsx';
 import { getToken, logout, listPatients, deletePatient, dischargePatient } from './lib/api.js';
@@ -32,13 +33,13 @@ function RowActions({ patient, isDischarging, onEdit, onDischarge, onDelete }) {
       {patient.status === 'Admitted' && (
         <button
           type="button"
-          className="button button-secondary button-xs"
+          className="button button-discharge button-xs"
           onClick={() => onDischarge(patient)}
           disabled={isDischarging}
           aria-busy={isDischarging}
           aria-label={`Mark ${patient.name} discharged`}
         >
-          {isDischarging && <SpinLoader size="xs" label="" />}
+          {isDischarging ? <SpinLoader size="xs" label="" /> : <FontAwesomeIcon icon={faDoorOpen} />}
           Discharge
         </button>
       )}
@@ -269,6 +270,7 @@ function PatientsPage() {
     }
   }
 
+  const isUpdating = loadState === 'loading' && patients.length > 0;
   const errorMessage = loadState === 'error' ? loadError : actionError;
 
   function handleErrorButton() {
@@ -285,14 +287,21 @@ function PatientsPage() {
       <header className="app-header">
         <div className="app-heading">
           <h1 className="app-title">Ward Register</h1>
-          {loadState === 'ready' && (
-            <p className="count">
-              {patients.length} {patients.length === 1 ? 'patient' : 'patients'}
-            </p>
-          )}
-          {loadState === 'loading' && patients.length > 0 && (
-            <SpinLoader size="xs" label="Updating list" className="count" />
-          )}
+          <p className="count">
+            {patients.length > 0 || loadState === 'ready'
+              ? `${patients.length} ${patients.length === 1 ? 'patient' : 'patients'}`
+              : ''}
+            {isUpdating ? (
+              <SpinLoader size="xs" label="Updating list" />
+            ) : (
+              <span className="spinner-slot" />
+            )}
+            {hasFilters && (
+              <button type="button" className="link-button" onClick={clearFilters}>
+                Clear filters
+              </button>
+            )}
+          </p>
         </div>
         <div className="header-actions">
           <button
@@ -379,11 +388,6 @@ function PatientsPage() {
           ))}
         </select>
 
-        {hasFilters && (
-          <button type="button" className="button button-ghost" onClick={clearFilters}>
-            Clear
-          </button>
-        )}
       </div>
 
       {errorMessage && (
@@ -418,7 +422,7 @@ function PatientsPage() {
       )}
 
       {loadState !== 'error' && patients.length > 0 && (
-        <>
+        <div className={isUpdating ? 'results is-updating' : 'results'}>
           <PatientTable
             patients={patients}
             dischargingId={dischargingId}
@@ -433,7 +437,7 @@ function PatientsPage() {
             onDischarge={handleDischarge}
             onDelete={setDeleteTarget}
           />
-        </>
+        </div>
       )}
 
       {isFormOpen && (
