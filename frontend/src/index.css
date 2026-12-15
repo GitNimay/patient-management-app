@@ -379,42 +379,67 @@ button {
   color: var(--text-1);
 }
 
-.button-discharge {
-  border-radius: 999px;
-  padding: 0 10px 0 8px;
-  background: var(--go-wash);
-  box-shadow: inset 0 0 0 1px var(--go-line);
-  color: var(--go-text);
-}
-
-.button-discharge:hover:not(:disabled) {
-  background: var(--go-wash-hover);
-}
-
-.button-discharge:disabled {
-  cursor: progress;
-}
-
-.button-discharge svg {
-  width: 11px;
-  height: 11px;
-}
-
 .button-secondary:disabled,
 .button-ghost:disabled {
   color: var(--text-disabled);
   cursor: not-allowed;
 }
 
-.actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
+.row-menu {
+  inset: auto;
+  min-width: 176px;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-soft);
+  background: var(--paper);
+  box-shadow: var(--elev-overlay);
 }
 
-.actions .button-discharge {
-  margin-right: 4px;
+.row-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: var(--control-sm);
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.row-menu-item:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.row-menu-item:disabled {
+  color: var(--text-disabled);
+  cursor: progress;
+}
+
+.row-menu-item svg {
+  width: 12px;
+  height: 12px;
+  color: var(--text-3);
+}
+
+.row-menu-item-discharge svg {
+  color: var(--go-text);
+}
+
+.row-menu-item-destructive,
+.row-menu-item-destructive svg {
+  color: var(--danger);
+}
+
+.row-menu-item-destructive:hover:not(:disabled) {
+  background: var(--fail-wash);
 }
 
 .icon-button {
@@ -544,11 +569,9 @@ button {
   line-height: 16px;
 }
 
-.actions-cell,
-.patients-table th.actions-cell {
-  width: 200px;
+.actions-cell {
+  width: 52px;
   text-align: right;
-  white-space: nowrap;
 }
 
 .patients-list {
@@ -908,8 +931,8 @@ button {
     height: 40px;
   }
 
-  .button-discharge {
-    height: 32px;
+  .row-menu-item {
+    height: 40px;
   }
 }
 

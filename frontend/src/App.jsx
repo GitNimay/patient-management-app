@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faPlus,
@@ -7,6 +7,7 @@ import {
   faTrash,
   faArrowRightFromBracket,
   faDoorOpen,
+  faEllipsisVertical,
 } from '@fortawesome/free-solid-svg-icons';
 import SpinLoader from './components/SpinLoader.jsx';
 import { getToken, logout, listPatients, deletePatient, dischargePatient } from './lib/api.js';
@@ -28,40 +29,73 @@ function StatusBadge({ status }) {
 }
 
 function RowActions({ patient, isDischarging, onEdit, onDischarge, onDelete }) {
+  const menuRef = useRef(null);
+  const menuId = `row-menu-${patient.id}`;
+
+  function placeMenu(event) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    const below = rect.bottom + 140 < clientHeight;
+    Object.assign(menuRef.current.style, {
+      right: `${clientWidth - rect.right}px`,
+      top: below ? `${rect.bottom + 4}px` : 'auto',
+      bottom: below ? 'auto' : `${clientHeight - rect.top + 4}px`,
+    });
+  }
+
   return (
-    <div className="actions">
-      {patient.status === 'Admitted' && (
-        <button
-          type="button"
-          className="button button-discharge button-xs"
-          onClick={() => onDischarge(patient)}
-          disabled={isDischarging}
-          aria-busy={isDischarging}
-          aria-label={`Mark ${patient.name} discharged`}
-        >
-          {isDischarging ? <SpinLoader size="xs" label="" /> : <FontAwesomeIcon icon={faDoorOpen} />}
-          Discharge
-        </button>
-      )}
+    <>
       <button
         type="button"
         className="icon-button"
-        onClick={() => onEdit(patient)}
-        aria-label={`Edit ${patient.name}`}
-        title="Edit"
+        popoverTarget={menuId}
+        onClick={placeMenu}
+        aria-label={`Actions for ${patient.name}`}
+        aria-busy={isDischarging}
+        title="Actions"
       >
-        <FontAwesomeIcon icon={faPen} />
+        {isDischarging ? <SpinLoader size="xs" label="" /> : <FontAwesomeIcon icon={faEllipsisVertical} />}
       </button>
-      <button
-        type="button"
-        className="icon-button icon-button-destructive"
-        onClick={() => onDelete(patient)}
-        aria-label={`Delete ${patient.name}`}
-        title="Delete"
-      >
-        <FontAwesomeIcon icon={faTrash} />
-      </button>
-    </div>
+      <div className="row-menu" id={menuId} ref={menuRef} popover="auto">
+        <button
+          type="button"
+          className="row-menu-item"
+          popoverTarget={menuId}
+          popoverTargetAction="hide"
+          onClick={() => onEdit(patient)}
+          aria-label={`Edit ${patient.name}`}
+        >
+          <FontAwesomeIcon icon={faPen} />
+          Edit
+        </button>
+        {patient.status === 'Admitted' && (
+          <button
+            type="button"
+            className="row-menu-item row-menu-item-discharge"
+            popoverTarget={menuId}
+            popoverTargetAction="hide"
+            onClick={() => onDischarge(patient)}
+            disabled={isDischarging}
+            aria-busy={isDischarging}
+            aria-label={`Mark ${patient.name} discharged`}
+          >
+            {isDischarging ? <SpinLoader size="xs" label="" /> : <FontAwesomeIcon icon={faDoorOpen} />}
+            Mark as discharged
+          </button>
+        )}
+        <button
+          type="button"
+          className="row-menu-item row-menu-item-destructive"
+          popoverTarget={menuId}
+          popoverTargetAction="hide"
+          onClick={() => onDelete(patient)}
+          aria-label={`Delete ${patient.name}`}
+        >
+          <FontAwesomeIcon icon={faTrash} />
+          Delete
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -78,7 +112,7 @@ function PatientTable({ patients, dischargingId, onEdit, onDischarge, onDelete }
             <th scope="col">Admitted</th>
             <th scope="col">Status</th>
             <th scope="col" className="actions-cell">
-              Actions
+              <span className="visually-hidden">Actions</span>
             </th>
           </tr>
         </thead>
