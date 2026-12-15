@@ -1,0 +1,9 @@
+# Real environment values, never committed.
+.env
+
+# Built binaries.
+patient-api
+patient-api.exe
+*.exe
+build/
+.dev.vars

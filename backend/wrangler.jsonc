@@ -1,0 +1,19 @@
+// Cloudflare Workers config for the Go API (compiled to WebAssembly).
+// Build first with ./deploy.sh (or the two build lines inside it).
+{
+  "name": "patient-api",
+  "main": "./build/worker.mjs",
+  "compatibility_date": "2026-06-18",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "patient_management_app",
+      "database_id": "1280f746-fe7a-4706-8cdc-f52e431faf28"
+    }
+  ],
+  // Not secret. ADMIN_PASSWORD is a secret: npx wrangler secret put ADMIN_PASSWORD
+  "vars": {
+    "ADMIN_USERNAME": "admin",
+    "ALLOWED_ORIGIN": "*"
+  }
+}
